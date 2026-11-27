@@ -22,7 +22,9 @@ static char *get_dock_ini_path(void)
     return path;
 }
 
-static void save_dock_ini(DockSettingsCtx *ctx)
+static guint dock_save_timer_id = 0;
+
+static void save_dock_ini_now(DockSettingsCtx *ctx)
 {
     if (!ctx || ctx->loading)
         return;
@@ -50,6 +52,22 @@ static void save_dock_ini(DockSettingsCtx *ctx)
 
     g_key_file_free(kf);
     g_free(path);
+}
+
+static gboolean deferred_save_dock_ini_cb(gpointer user_data)
+{
+    dock_save_timer_id = 0;
+    save_dock_ini_now((DockSettingsCtx *)user_data);
+    return G_SOURCE_REMOVE;
+}
+
+static void save_dock_ini(DockSettingsCtx *ctx)
+{
+    if (!ctx || ctx->loading)
+        return;
+    if (dock_save_timer_id != 0)
+        g_source_remove(dock_save_timer_id);
+    dock_save_timer_id = g_timeout_add(150, deferred_save_dock_ini_cb, ctx);
 }
 
 static void refresh_edge_button_styles(DockSettingsCtx *ctx)

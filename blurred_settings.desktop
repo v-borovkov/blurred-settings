@@ -9,4 +9,3 @@ Type=Application
 Categories=Settings;DesktopSettings;GTK;
 StartupNotify=true
 StartupWMClass=com.github.blurredsettings
-OnlyShowIn=Wayfire;
