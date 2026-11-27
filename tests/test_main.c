@@ -5,9 +5,7 @@
 static void test_theme_save_load_and_toolkit_sync(void)
 {
     GError *err = NULL;
-    char *tmp_cfg = g_dir_make_tmp("blurred_settings_cfg_XXXXXX", &err);
-    g_assert_no_error(err);
-    g_setenv("XDG_CONFIG_HOME", tmp_cfg, TRUE);
+    char *tmp_cfg = g_strdup(g_get_user_config_dir());
 
     BlurredThemeConfig cfg;
     theme_config_init_defaults(&cfg);
@@ -27,7 +25,7 @@ static void test_theme_save_load_and_toolkit_sync(void)
     /* Verify GTK4, GTK3, and Qt color files were generated */
     char *gtk4_css = g_build_filename(tmp_cfg, "gtk-4.0", "gtk.css", NULL);
     char *gtk3_css = g_build_filename(tmp_cfg, "gtk-3.0", "gtk.css", NULL);
-    char *qt6_conf = g_build_filename(tmp_cfg, "qt6ct", "colors", "blurred.conf", NULL);
+    char *qt6_conf = g_build_filename(tmp_cfg, "qt6ct", "colors", "blurred-light.conf", NULL);
     g_assert_true(g_file_test(gtk4_css, G_FILE_TEST_IS_REGULAR));
     g_assert_true(g_file_test(gtk3_css, G_FILE_TEST_IS_REGULAR));
     g_assert_true(g_file_test(qt6_conf, G_FILE_TEST_IS_REGULAR));
@@ -101,6 +99,10 @@ static void test_cairo_squircle_render(void)
 
 int main(int argc, char **argv)
 {
+    char *boot_cfg = g_dir_make_tmp("blurred_settings_boot_cfg_XXXXXX", NULL);
+    char *boot_data = g_dir_make_tmp("blurred_settings_boot_data_XXXXXX", NULL);
+    g_setenv("XDG_CONFIG_HOME", boot_cfg, TRUE);
+    g_setenv("XDG_DATA_HOME", boot_data, TRUE);
     g_setenv("GSK_RENDERER", "cairo", TRUE);
     g_setenv("GTK_A11Y", "none", TRUE);
     gtk_test_init(&argc, &argv, NULL);
