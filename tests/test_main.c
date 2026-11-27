@@ -103,6 +103,7 @@ int main(int argc, char **argv)
     char *boot_data = g_dir_make_tmp("blurred_settings_boot_data_XXXXXX", NULL);
     g_setenv("XDG_CONFIG_HOME", boot_cfg, TRUE);
     g_setenv("XDG_DATA_HOME", boot_data, TRUE);
+    g_setenv("GSETTINGS_BACKEND", "memory", TRUE);
     g_setenv("GSK_RENDERER", "cairo", TRUE);
     g_setenv("GTK_A11Y", "none", TRUE);
     gtk_test_init(&argc, &argv, NULL);
