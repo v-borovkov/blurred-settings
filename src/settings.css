@@ -1,0 +1,256 @@
+@define-color accent_start #FFB857;
+@define-color accent_mid #FF6B00;
+@define-color accent_end #D14000;
+
+window,
+.background,
+window.csd,
+window.solid-csd {
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.settings-inner {
+    padding: 14px 28px 46px 28px;
+}
+
+.settings-header-bar {
+    min-height: 66px;
+    padding: 7px 58px 0 58px;
+}
+
+.settings-title-label {
+    color: #f3f5f8;
+    font-weight: 700;
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.70);
+}
+
+.settings-meta-label {
+    color: @accent_start;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+window.theme-light .settings-title-label {
+    color: #181c24;
+    text-shadow: none;
+}
+
+window.theme-light .settings-meta-label {
+    color: @accent_end;
+}
+
+.settings-body {
+    padding: 16px 12px 6px 12px;
+}
+
+.settings-sidebar,
+.settings-sidebar scrolledwindow,
+.settings-sidebar viewport,
+scrolledwindow,
+viewport {
+    background: transparent;
+    background-color: transparent;
+    border: none;
+}
+
+.settings-sidebar list {
+    background: rgba(24, 28, 38, 0.55);
+    border-radius: 16px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+window.theme-light .settings-sidebar list {
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(24, 28, 36, 0.12);
+}
+
+.settings-sidebar row {
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    color: #e6ecf5;
+    font-weight: 600;
+}
+
+window.theme-light .settings-sidebar row {
+    color: #1e2430;
+}
+
+.settings-sidebar row:selected {
+    color: #ffffff;
+    background-image: linear-gradient(135deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%);
+    box-shadow: 0 2px 10px alpha(@accent_mid, 0.45);
+}
+
+.settings-page {
+    padding: 4px 12px 14px 6px;
+}
+
+.settings-card {
+    background: rgba(42, 48, 62, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px 16px;
+}
+
+window.theme-light .settings-card {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(24, 28, 36, 0.10);
+}
+
+.settings-row-title {
+    color: #f3f5f8;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.settings-row-sub {
+    color: rgba(230, 236, 245, 0.68);
+    font-size: 11px;
+}
+
+window.theme-light .settings-row-title {
+    color: #181c24;
+}
+
+window.theme-light .settings-row-sub {
+    color: rgba(24, 28, 36, 0.68);
+}
+
+/* --- Pill Buttons (Dark & Light Theme Adaptive) --- */
+button.settings-pill-btn {
+    min-height: 28px;
+    padding: 0 11px;
+    color: #e6ecf5;
+    font-size: 11px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background-color: #3a4152;
+    background-image:
+        linear-gradient(to bottom, #4b5469 0%, #343b4b 100%),
+        linear-gradient(145deg, rgba(130, 144, 172, 0.55) 0%, rgba(32, 37, 48, 0.85) 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.20),
+        2px 3px 6px rgba(12, 15, 22, 0.45);
+    transition: all 140ms ease;
+}
+
+button.settings-pill-btn:hover {
+    color: @accent_start;
+    background-image:
+        linear-gradient(to bottom, #545f76 0%, #3b4355 100%),
+        linear-gradient(145deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%);
+    box-shadow: 0 0 12px alpha(@accent_mid, 0.45);
+}
+
+window.theme-light button.settings-pill-btn {
+    color: #1e2430;
+    background-color: #eef1f7;
+    background-image:
+        linear-gradient(to bottom, #ffffff 0%, #e4e8f0 100%),
+        linear-gradient(145deg, rgba(160, 172, 194, 0.70) 0%, rgba(110, 122, 146, 0.85) 100%);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        2px 3px 6px rgba(24, 28, 36, 0.14);
+}
+
+window.theme-light button.settings-pill-btn:hover {
+    color: @accent_end;
+    background-image:
+        linear-gradient(to bottom, #ffffff 0%, #edf0f7 100%),
+        linear-gradient(145deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%);
+    box-shadow: 0 0 12px alpha(@accent_mid, 0.35);
+}
+
+switch:checked {
+    background-image: linear-gradient(135deg, @accent_start 0%, @accent_mid 60%, @accent_end 100%);
+}
+
+scale highlight {
+    background-image: linear-gradient(90deg, @accent_start 0%, @accent_mid 60%, @accent_end 100%);
+}
+
+/* --- Circular Window Controls (Dark & Light Theme Adaptive) --- */
+button.settings-win-btn {
+    min-height: 30px;
+    min-width: 30px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-color: #3a4152;
+    background-image:
+        linear-gradient(145deg, #4e586e 0%, #313847 100%),
+        linear-gradient(145deg, rgba(135, 150, 178, 0.55) 0%, rgba(28, 33, 44, 0.85) 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        2px 3px 6px rgba(12, 15, 22, 0.45);
+    transition: all 140ms ease;
+}
+
+button.settings-win-btn:hover {
+    background-image:
+        linear-gradient(145deg, #566178 0%, #3a4254 100%),
+        linear-gradient(145deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%);
+    box-shadow: 0 0 12px alpha(@accent_mid, 0.45);
+}
+
+window.theme-light button.settings-win-btn {
+    background-color: #eef1f7;
+    background-image:
+        linear-gradient(145deg, #ffffff 0%, #e4e8f0 100%),
+        linear-gradient(145deg, rgba(160, 172, 194, 0.70) 0%, rgba(110, 122, 146, 0.85) 100%);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        2px 3px 6px rgba(24, 28, 36, 0.14);
+}
+
+window.theme-light button.settings-win-btn:hover {
+    background-image:
+        linear-gradient(145deg, #ffffff 0%, #edf0f7 100%),
+        linear-gradient(145deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%);
+    box-shadow: 0 0 12px alpha(@accent_mid, 0.35);
+}
+
+.settings-header-bar > box:last-child > button.settings-win-btn:first-child image { color: #f0a52a; }
+.settings-header-bar > box:last-child > button.settings-win-btn:nth-child(2) image { color: #2ecc71; }
+.settings-header-bar > box:last-child > button.settings-win-btn:last-child image { color: #ff5f56; }
+.display-banner-icon { color: @accent_start; }
+window.theme-light .display-banner-icon { color: @accent_mid; }
+button.settings-pill-btn.settings-primary-btn { color: #ffffff; background-image: linear-gradient(135deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%), linear-gradient(135deg, @accent_start 0%, @accent_mid 55%, @accent_end 100%); box-shadow: 0 2px 10px alpha(@accent_mid, 0.45); }
+
+button.wallpaper-thumb-btn { background: rgba(42, 48, 62, 0.68); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 6px; }
+button.wallpaper-thumb-btn:hover { border-color: @accent_mid; box-shadow: 0 0 12px alpha(@accent_mid, 0.45); }
+window.theme-light button.wallpaper-thumb-btn { background: rgba(255, 255, 255, 0.78); border-color: rgba(24, 28, 36, 0.12); }
+.wallpaper-thumb-pic { border-radius: 10px; }
+
+.cursor-preview-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 600; }
+window.theme-light .cursor-preview-pill { background: rgba(24, 28, 36, 0.06); border-color: rgba(24, 28, 36, 0.14); }
+
+.settings-section-header {
+    color: @accent_start;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    margin: 4px 4px 0 6px;
+}
+
+window.theme-light .settings-section-header {
+    color: @accent_end;
+}
+
+.settings-section-sep {
+    margin: 6px 8px 2px 8px;
+    opacity: 0.35;
+}

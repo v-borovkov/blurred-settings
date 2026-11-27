@@ -1,0 +1,4 @@
+build/
+*.o
+*.so
+blurred_settings

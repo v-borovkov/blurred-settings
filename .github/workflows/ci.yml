@@ -1,0 +1,105 @@
+name: CI & Packaging
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-sanitize:
+    name: Static Analysis & ASan/UBSan Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build & test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config cppcheck \
+            libgtk-4-dev libglib2.0-dev \
+            xvfb xauth fonts-dejavu-core
+
+      - name: Run cppcheck
+        run: |
+          cppcheck --enable=warning,style,performance,portability \
+            --std=c17 --error-exitcode=1 \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            src/ tests/
+
+      - name: Build & run ASan/UBSan test suite
+        run: |
+          make sanitize
+          make test
+
+  package-deb:
+    name: Build Debian (.deb) Package
+    needs: lint-and-sanitize
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config dpkg-dev \
+            libgtk-4-dev libglib2.0-dev
+
+      - name: Build & stage .deb package
+        run: |
+          make PREFIX=/usr
+          PKG_DIR="blurred-settings_0.1.0-1_amd64"
+          make install PREFIX=/usr DESTDIR="$PKG_DIR"
+          mkdir -p "$PKG_DIR/DEBIAN"
+          cat << 'EOF' > "$PKG_DIR/DEBIAN/control"
+          Package: blurred-settings
+          Version: 0.1.0-1
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Depends: libgtk-4-1, libglib2.0-0
+          Maintainer: Blurred Desktop Suite <dev@blurred-desktop>
+          Description: Live appearance, superellipse, and Wayfire settings for the Blurred suite
+          EOF
+          dpkg-deb --build --root-owner-group "$PKG_DIR"
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blurred-settings-deb
+          path: "*.deb"
+
+  package-rpm:
+    name: Build openSUSE Tumbleweed (.rpm) Package
+    needs: lint-and-sanitize
+    runs-on: ubuntu-24.04
+    container:
+      image: opensuse/tumbleweed:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install RPM build dependencies
+        run: |
+          zypper --non-interactive refresh
+          zypper --non-interactive install -y \
+            gcc make pkgconf-pkg-config rpm-build tar gzip \
+            gtk4-devel glib2-devel
+
+      - name: Build .rpm package
+        run: |
+          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          tar --transform 's,^\.,blurred-settings-0.1.0,' \
+              --exclude='.git' \
+              -czf ~/rpmbuild/SOURCES/blurred-settings-0.1.0.tar.gz .
+          cp blurred-settings.spec ~/rpmbuild/SPECS/
+          rpmbuild -ba ~/rpmbuild/SPECS/blurred-settings.spec
+          cp ~/rpmbuild/RPMS/*/*.rpm .
+
+      - name: Upload .rpm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blurred-settings-rpm
+          path: "*.rpm"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Blurred Settings
+GenericName=System & Theme Settings
+Comment=Live appearance, superellipse geometry, and Wayfire blur settings
+Exec=blurred_settings
+Icon=preferences-desktop-theme
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;GTK;
+StartupNotify=true
+StartupWMClass=com.github.blurredsettings
+OnlyShowIn=Wayfire;
