@@ -99,6 +99,10 @@ static void test_cairo_squircle_render(void)
 
 static void test_dock_and_panel_pages_creation(void)
 {
+    char *tmp_css = g_build_filename(g_get_user_config_dir(), "gtk-4.0", "gtk.css", NULL);
+    g_unlink(tmp_css);
+    g_free(tmp_css);
+
     SettingsState state;
     memset(&state, 0, sizeof(state));
     theme_config_init_defaults(&state.theme);
@@ -138,8 +142,8 @@ int main(int argc, char **argv)
     g_setenv("GSETTINGS_BACKEND", "memory", TRUE);
     g_setenv("GSK_RENDERER", "cairo", TRUE);
     g_setenv("GTK_A11Y", "none", TRUE);
-    gtk_test_init(&argc, &argv, NULL);
     g_test_log_set_fatal_handler(ignore_gtk_theme_parser_warnings, NULL);
+    gtk_test_init(&argc, &argv, NULL);
 
     g_test_add_func("/settings/theme_save_load_and_toolkit_sync", test_theme_save_load_and_toolkit_sync);
     g_test_add_func("/settings/wayfire_blur_ini_roundtrip", test_wayfire_blur_ini_roundtrip);
