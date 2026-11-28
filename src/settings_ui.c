@@ -450,6 +450,7 @@ void activate_settings(GtkApplication *app, gpointer user_data)
     gtk_stack_add_titled(GTK_STACK(stack), build_wallpaper_settings_page(state), "wallpaper", "Wallpaper");
     gtk_stack_add_titled(GTK_STACK(stack), build_icons_settings_page(state), "icons", "Cursors & Icons");
     gtk_stack_add_titled(GTK_STACK(stack), build_dock_settings_page(state), "dock", "Dock");
+    gtk_stack_add_titled(GTK_STACK(stack), build_panel_settings_page(state), "panel", "Panel");
     gtk_stack_add_titled(GTK_STACK(stack), build_display_settings_page(state), "displays", "Displays");
     state->updating_ui = FALSE;
     gtk_box_append(GTK_BOX(body), sidebar);

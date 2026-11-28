@@ -97,6 +97,25 @@ static void test_cairo_squircle_render(void)
     theme_config_clear(&state.theme);
 }
 
+static void test_dock_and_panel_pages_creation(void)
+{
+    SettingsState state;
+    memset(&state, 0, sizeof(state));
+    theme_config_init_defaults(&state.theme);
+
+    GtkWidget *dock_page = build_dock_settings_page(&state);
+    g_assert_nonnull(dock_page);
+    g_object_ref_sink(dock_page);
+    g_object_unref(dock_page);
+
+    GtkWidget *panel_page = build_panel_settings_page(&state);
+    g_assert_nonnull(panel_page);
+    g_object_ref_sink(panel_page);
+    g_object_unref(panel_page);
+
+    theme_config_clear(&state.theme);
+}
+
 int main(int argc, char **argv)
 {
     char *boot_cfg = g_dir_make_tmp("blurred_settings_boot_cfg_XXXXXX", NULL);
@@ -111,6 +130,7 @@ int main(int argc, char **argv)
     g_test_add_func("/settings/theme_save_load_and_toolkit_sync", test_theme_save_load_and_toolkit_sync);
     g_test_add_func("/settings/wayfire_blur_ini_roundtrip", test_wayfire_blur_ini_roundtrip);
     g_test_add_func("/settings/cairo_squircle_render", test_cairo_squircle_render);
+    g_test_add_func("/settings/dock_and_panel_pages_creation", test_dock_and_panel_pages_creation);
 
     return g_test_run();
 }
