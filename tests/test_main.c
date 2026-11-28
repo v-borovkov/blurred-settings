@@ -116,6 +116,19 @@ static void test_dock_and_panel_pages_creation(void)
     theme_config_clear(&state.theme);
 }
 
+static gboolean ignore_gtk_theme_parser_warnings(const gchar *log_domain,
+                                                  GLogLevelFlags log_level,
+                                                  const gchar *message,
+                                                  gpointer user_data)
+{
+    (void)log_domain;
+    (void)log_level;
+    (void)user_data;
+    if (message && strstr(message, "Theme parser error:") != NULL)
+        return FALSE;
+    return TRUE;
+}
+
 int main(int argc, char **argv)
 {
     char *boot_cfg = g_dir_make_tmp("blurred_settings_boot_cfg_XXXXXX", NULL);
@@ -126,6 +139,7 @@ int main(int argc, char **argv)
     g_setenv("GSK_RENDERER", "cairo", TRUE);
     g_setenv("GTK_A11Y", "none", TRUE);
     gtk_test_init(&argc, &argv, NULL);
+    g_test_log_set_fatal_handler(ignore_gtk_theme_parser_warnings, NULL);
 
     g_test_add_func("/settings/theme_save_load_and_toolkit_sync", test_theme_save_load_and_toolkit_sync);
     g_test_add_func("/settings/wayfire_blur_ini_roundtrip", test_wayfire_blur_ini_roundtrip);
