@@ -89,7 +89,7 @@ jobs:
       - name: Install RPM build dependencies
         run: |
           zypper --non-interactive refresh
-          zypper --non-interactive install --oldpackage -y \
+          zypper --non-interactive install --allow-downgrade -y \
             gcc make pkgconf-pkg-config rpm-build tar gzip \
             gtk4-devel glib2-devel
 
