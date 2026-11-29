@@ -134,7 +134,7 @@ static char *read_uptime_info(void)
         guint64 hrs = (total % 86400) / 3600;
         guint64 mins = (total % 3600) / 60;
         if (days > 0)
-            return g_strdup_printf("%" G_GUINT64_FORMAT "d %" G_GUINT64_FORMAT "h %" G_GUINT64_FORMAT "m", days, hrs, mins);
+            return g_strdup_printf("%llud %lluh %llum", (unsigned long long)days, (unsigned long long)hrs, (unsigned long long)mins);
         return g_strdup_printf("%" G_GUINT64_FORMAT "h %" G_GUINT64_FORMAT "m", hrs, mins);
     }
     return g_strdup("Unknown");

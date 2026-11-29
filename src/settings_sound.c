@@ -166,7 +166,7 @@ static void populate_devices(SoundPageState *sp)
 static void on_sink_selected(GObject *obj, GParamSpec *pspec, gpointer user_data)
 {
     (void)obj; (void)pspec;
-    SoundPageState *sp = (SoundPageState *)user_data;
+    const SoundPageState *sp = (const SoundPageState *)user_data;
     if (sp->syncing || !sp->sink_names || sp->sink_names->len == 0) return;
     guint idx = gtk_drop_down_get_selected(GTK_DROP_DOWN(sp->sink_dropdown));
     if (idx < sp->sink_names->len)
@@ -180,7 +180,7 @@ static void on_sink_selected(GObject *obj, GParamSpec *pspec, gpointer user_data
 static void on_src_selected(GObject *obj, GParamSpec *pspec, gpointer user_data)
 {
     (void)obj; (void)pspec;
-    SoundPageState *sp = (SoundPageState *)user_data;
+    const SoundPageState *sp = (const SoundPageState *)user_data;
     if (sp->syncing || !sp->src_names || sp->src_names->len == 0) return;
     guint idx = gtk_drop_down_get_selected(GTK_DROP_DOWN(sp->src_dropdown));
     if (idx < sp->src_names->len)
@@ -193,7 +193,7 @@ static void on_src_selected(GObject *obj, GParamSpec *pspec, gpointer user_data)
 
 static void on_sink_vol_changed(GtkRange *range, gpointer user_data)
 {
-    SoundPageState *sp = (SoundPageState *)user_data;
+    const SoundPageState *sp = (const SoundPageState *)user_data;
     if (sp->syncing) return;
     double pct = gtk_range_get_value(range);
     char val_str[24];
@@ -205,7 +205,7 @@ static void on_sink_vol_changed(GtkRange *range, gpointer user_data)
 static void on_sink_mute_toggled(GObject *obj, GParamSpec *pspec, gpointer user_data)
 {
     (void)pspec;
-    SoundPageState *sp = (SoundPageState *)user_data;
+    const SoundPageState *sp = (const SoundPageState *)user_data;
     if (sp->syncing) return;
     gboolean muted = gtk_switch_get_active(GTK_SWITCH(obj));
     const char * const argv[] = {"wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", muted ? "1" : "0", NULL};
@@ -214,7 +214,7 @@ static void on_sink_mute_toggled(GObject *obj, GParamSpec *pspec, gpointer user_
 
 static void on_src_vol_changed(GtkRange *range, gpointer user_data)
 {
-    SoundPageState *sp = (SoundPageState *)user_data;
+    const SoundPageState *sp = (const SoundPageState *)user_data;
     if (sp->syncing) return;
     double pct = gtk_range_get_value(range);
     char val_str[24];
@@ -226,7 +226,7 @@ static void on_src_vol_changed(GtkRange *range, gpointer user_data)
 static void on_src_mute_toggled(GObject *obj, GParamSpec *pspec, gpointer user_data)
 {
     (void)pspec;
-    SoundPageState *sp = (SoundPageState *)user_data;
+    const SoundPageState *sp = (const SoundPageState *)user_data;
     if (sp->syncing) return;
     gboolean muted = gtk_switch_get_active(GTK_SWITCH(obj));
     const char * const argv[] = {"wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", muted ? "1" : "0", NULL};
