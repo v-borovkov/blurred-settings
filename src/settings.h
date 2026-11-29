@@ -92,6 +92,7 @@ GtkWidget *build_wallpaper_settings_page(SettingsState *state);
 GtkWidget *build_icons_settings_page(SettingsState *state);
 GtkWidget *build_dock_settings_page(SettingsState *state);
 GtkWidget *build_panel_settings_page(SettingsState *state);
+GtkWidget *build_sound_settings_page(SettingsState *state);
 /* settings_ui.c */
 void activate_settings(GtkApplication *app, gpointer user_data);
 
