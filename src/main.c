@@ -8,6 +8,15 @@ static int on_command_line(GApplication *app, GApplicationCommandLine *cmdline, 
     const char *target_page = "appearance";
     for (int i = 1; i < argc; i++)
     {
+        if (g_strcmp0(argv[i], "--sync-theme") == 0)
+        {
+            BlurredThemeConfig cfg = {0};
+            theme_config_load(&cfg);
+            gboolean ok = theme_config_save_and_sync(&cfg, NULL);
+            theme_config_clear(&cfg);
+            g_strfreev(argv);
+            return ok ? 0 : 1;
+        }
         if (g_strcmp0(argv[i], "--page") == 0 && i + 1 < argc)
         {
             target_page = argv[i + 1];
