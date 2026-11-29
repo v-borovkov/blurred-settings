@@ -120,7 +120,6 @@ static gboolean wayfire_ini_set_key_safe(const char *ini_path, const char *secti
     {
         g_string_append(out, new_line);
         g_string_append_c(out, '\n');
-        replaced_key = TRUE;
     }
 
     if (!found_sec)
