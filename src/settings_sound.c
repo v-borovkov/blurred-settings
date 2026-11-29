@@ -226,7 +226,7 @@ static void on_src_vol_changed(GtkRange *range, gpointer user_data)
 static void on_src_mute_toggled(GObject *obj, GParamSpec *pspec, gpointer user_data)
 {
     (void)pspec;
-    const SoundPageState *sp = (const SoundPageState *)user_data;
+    SoundPageState *sp = (SoundPageState *)user_data;
     if (sp->syncing) return;
     gboolean muted = gtk_switch_get_active(GTK_SWITCH(obj));
     const char * const argv[] = {"wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", muted ? "1" : "0", NULL};
