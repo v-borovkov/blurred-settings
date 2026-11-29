@@ -188,6 +188,21 @@ static char *build_gtk3_theme_css(const BlurredThemeConfig *cfg)
         "window.csd > scrolledwindow {\n"
         "    border-bottom-left-radius: %dpx;\n"
         "    border-bottom-right-radius: %dpx;\n"
+        "}\n\n"
+        "headerbar, headerbar.titlebar, .titlebar {\n"
+        "    min-height: 0px;\n"
+        "    max-height: 0px;\n"
+        "    padding: 0px;\n"
+        "    margin: 0px;\n"
+        "    border: none;\n"
+        "    box-shadow: none;\n"
+        "    opacity: 0;\n"
+        "}\n\n"
+        "toolbar, menubar, statusbar, notebook, notebook > header,\n"
+        "frame, frame > border, scrolledwindow, viewport, paned > separator {\n"
+        "    border: none;\n"
+        "    box-shadow: none;\n"
+        "    outline: none;\n"
         "}\n",
         win_bg, win_fg, view_bg, win_fg, cfg->accent_mid, cfg->accent_mid,
         corner_px, cfg->accent_mid,
@@ -228,13 +243,26 @@ static void sync_gtk_and_qt_toolkits(const BlurredThemeConfig *cfg)
     char *gtk3_ini = g_strdup_printf(
         "[Settings]\n"
         "gtk-theme-name=%s\n"
-        "gtk-application-prefer-dark-theme=%d\n",
+        "gtk-application-prefer-dark-theme=%d\n"
+        "gtk-decoration-layout=:\n",
         cfg->is_light ? "Adwaita" : "Adwaita-dark",
         cfg->is_light ? 0 : 1);
     g_file_set_contents(gtk3_ini_path, gtk3_ini, -1, NULL);
     g_free(gtk3_ini);
     g_free(gtk3_ini_path);
     g_free(gtk3_dir);
+
+    char *env_dir = g_build_filename(cfg_dir, "environment.d", NULL);
+    g_mkdir_with_parents(env_dir, 0755);
+    char *env_path = g_build_filename(env_dir, "blurred-gtk.conf", NULL);
+    char *env_str = g_strdup_printf(
+        "SAL_USE_VCLPLUGIN=gtk3\n"
+        "GTK_THEME=%s\n",
+        cfg->is_light ? "Adwaita" : "Adwaita:dark");
+    g_file_set_contents(env_path, env_str, -1, NULL);
+    g_free(env_str);
+    g_free(env_path);
+    g_free(env_dir);
 
     /* 2. Write dual live-reload theme slots in ~/.local/share/themes/Blurred-Live-{A,B}
      *    so toggling GSettings 'gtk-theme' forces running GTK3 & GTK4 apps to repaint live */
