@@ -2,7 +2,7 @@ Name:           blurred-settings
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Live appearance, superellipse, and Wayfire settings for the Blurred suite
-License:        MIT
+License:        GPL-3.0-or-later
 URL:            https://github.com/volo/blurred-settings
 Source0:        %{name}-%{version}.tar.gz
 
