@@ -162,6 +162,16 @@ static GtkWidget *make_sys_info_row(const char *title, const char *value)
     return row;
 }
 
+static void on_update_suite_clicked(GtkButton *btn, gpointer user_data)
+{
+    (void)btn;
+    gboolean full_os = GPOINTER_TO_INT(user_data);
+    const char *cmd = full_os
+        ? "foot -e bash -lc 'blurred-update --system; printf \"\\nPress Enter to close...\"; read -r'"
+        : "foot -e bash -lc 'blurred-update; printf \"\\nPress Enter to close...\"; read -r'";
+    g_spawn_command_line_async(cmd, NULL);
+}
+
 static void on_copy_specs_clicked(GtkButton *btn, gpointer user_data)
 {
     (void)btn;
@@ -245,6 +255,37 @@ GtkWidget *build_system_settings_page(SettingsState *state)
     gtk_box_append(GTK_BOX(hdr), h_lbls);
     gtk_box_append(GTK_BOX(hdr), copy_btn);
     gtk_box_append(GTK_BOX(box), hdr);
+
+    /* Software & System Updates Card */
+    GtkWidget *upd_card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_widget_add_css_class(upd_card, "settings-card");
+
+    GtkWidget *u_lbls = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_hexpand(u_lbls, TRUE);
+    GtkWidget *ut = gtk_label_new("Software & System Updates");
+    gtk_widget_set_halign(ut, GTK_ALIGN_START);
+    gtk_widget_add_css_class(ut, "settings-row-title");
+    GtkWidget *us = gtk_label_new("Update Blurred Desktop apps from GitHub or run full openSUSE Tumbleweed + Suite upgrade");
+    gtk_widget_set_halign(us, GTK_ALIGN_START);
+    gtk_label_set_ellipsize(GTK_LABEL(us), PANGO_ELLIPSIZE_END);
+    gtk_widget_add_css_class(us, "settings-row-sub");
+    gtk_box_append(GTK_BOX(u_lbls), ut);
+    gtk_box_append(GTK_BOX(u_lbls), us);
+
+    GtkWidget *upd_suite_btn = gtk_button_new_with_label("Update Suite");
+    gtk_widget_add_css_class(upd_suite_btn, "settings-pill-btn");
+    gtk_widget_set_valign(upd_suite_btn, GTK_ALIGN_CENTER);
+    g_signal_connect(upd_suite_btn, "clicked", G_CALLBACK(on_update_suite_clicked), GINT_TO_POINTER(FALSE));
+
+    GtkWidget *upd_os_btn = gtk_button_new_with_label("Update Full OS");
+    gtk_widget_add_css_class(upd_os_btn, "settings-pill-btn");
+    gtk_widget_set_valign(upd_os_btn, GTK_ALIGN_CENTER);
+    g_signal_connect(upd_os_btn, "clicked", G_CALLBACK(on_update_suite_clicked), GINT_TO_POINTER(TRUE));
+
+    gtk_box_append(GTK_BOX(upd_card), u_lbls);
+    gtk_box_append(GTK_BOX(upd_card), upd_suite_btn);
+    gtk_box_append(GTK_BOX(upd_card), upd_os_btn);
+    gtk_box_append(GTK_BOX(box), upd_card);
 
     gtk_box_append(GTK_BOX(box), make_sys_info_row("Operating System", os_name));
     gtk_box_append(GTK_BOX(box), make_sys_info_row("Kernel", kernel_str));
