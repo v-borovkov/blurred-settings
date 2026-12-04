@@ -88,7 +88,13 @@ jobs:
 
       - name: Install RPM build dependencies
         run: |
-          zypper --non-interactive refresh
+            for i in 1 2 3 4 5; do
+              zypper --non-interactive --gpg-auto-import-keys refresh && zypper --non-interactive se -x gcc >/dev/null 2>&1 && break
+              zypper --non-interactive mr -d repo-oss || true
+              zypper --non-interactive ar -f https://gwdg.de gwdg-oss || true
+              zypper clean -a
+              sleep 10
+            done
           zypper --non-interactive install --allow-downgrade -y \
             gcc make pkgconf-pkg-config rpm-build tar gzip \
             gtk4-devel glib2-devel
