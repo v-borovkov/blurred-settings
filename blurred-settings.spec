@@ -27,6 +27,7 @@ palette sync, and Wayfire Kawase blur configuration.
 %make_install PREFIX=%{_prefix}
 
 %files
+%{_datadir}/icons/hicolor/scalable/apps/blurred_settings.svg
 %{_bindir}/blurred_settings
 %{_datadir}/blurred_settings/
 %{_datadir}/applications/blurred_settings.desktop
