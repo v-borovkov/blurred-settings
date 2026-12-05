@@ -51,6 +51,7 @@ install: $(TARGET)
 	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
 	install -Dm644 src/settings.css $(DESTDIR)$(DATADIR)/settings.css
 	install -Dm644 blurred_settings.desktop $(DESTDIR)$(APPDIR)/blurred_settings.desktop
+	install -Dm644 blurred_settings.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/blurred_settings.svg
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(TARGET)
