@@ -15,6 +15,7 @@ typedef struct
     double glass_opacity;
     gboolean shadow_enabled;
     double shadow_intensity;
+    gboolean auto_wallpaper_accent;
 
     char *accent_name;
     char *accent_start;
@@ -81,6 +82,13 @@ gboolean wayfire_set_blur_settings(const char *ini_path,
 gboolean wayfire_sync_decorations(const char *ini_path,
                                   const BlurredThemeConfig *cfg,
                                   GError **error);
+
+/* settings_oklch.c */
+gboolean oklch_extract_wallpaper_gradient(const char *image_path,
+                                          gboolean is_light_mode,
+                                          char **out_start_hex,
+                                          char **out_mid_hex,
+                                          char **out_end_hex);
 
 /* settings_squircle.c */
 void settings_build_squircle_path(cairo_t *cr, double x, double y, double w, double h, double rx, double ry, double n);

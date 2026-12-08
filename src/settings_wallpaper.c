@@ -11,6 +11,7 @@ typedef struct {
     GtkWidget *flowbox;
     GtkWidget *login_preview_pic;
     GtkWidget *login_path_label;
+    GtkWidget *auto_accent_switch;
 } WallpaperPageCtx;
 
 static void free_wallpaper_ctx(gpointer data) {
@@ -92,6 +93,21 @@ static void apply_and_save_wallpaper(WallpaperPageCtx *ctx, const char *img_path
     g_free(live_cmd);
     g_free(quoted);
 
+    /* 2b. Dynamic OKLCH Wallpaper Color Extraction */
+    gboolean extracted_accent = FALSE;
+    if (ctx->state && ctx->state->theme.auto_wallpaper_accent) {
+        char *s_hex = NULL, *m_hex = NULL, *e_hex = NULL;
+        if (oklch_extract_wallpaper_gradient(ctx->current_path, ctx->state->theme.is_light, &s_hex, &m_hex, &e_hex)) {
+            theme_config_set_preset(&ctx->state->theme, "wallpaper-oklch", s_hex, m_hex, e_hex);
+            apply_theme_to_settings_window(ctx->state);
+            theme_config_save_and_sync(&ctx->state->theme, NULL);
+            extracted_accent = TRUE;
+        }
+        g_free(s_hex);
+        g_free(m_hex);
+        g_free(e_hex);
+    }
+
     /* 3. Update preview card & status bar */
     if (ctx->preview_pic)
         gtk_picture_set_filename(GTK_PICTURE(ctx->preview_pic), ctx->current_path);
@@ -109,7 +125,10 @@ static void apply_and_save_wallpaper(WallpaperPageCtx *ctx, const char *img_path
             g_clear_error(&err);
         } else {
             char *base = g_path_get_basename(ctx->current_path);
-            char *msg = g_strdup_printf("Applied wallpaper '%s' (%s) & saved to wayfire.ini", base, ctx->current_mode);
+            char *msg = g_strdup_printf(extracted_accent
+                ? "Applied '%s' (%s) & synced OKLCH dynamic accent palette"
+                : "Applied wallpaper '%s' (%s) & saved to wayfire.ini",
+                base, ctx->current_mode);
             gtk_label_set_text(GTK_LABEL(ctx->state->status_label), msg);
             g_free(msg);
             g_free(base);
@@ -226,6 +245,30 @@ static const char *const k_wp_mode_labels[] = {
     "Center (Original Size)",
     "Tile (Repeat Pattern)",
     NULL};
+
+static void on_auto_accent_switched(GObject *obj, GParamSpec *pspec, gpointer user_data) {
+    (void)pspec;
+    WallpaperPageCtx *ctx = (WallpaperPageCtx *)user_data;
+    if (!ctx || !ctx->state) return;
+    gboolean active = gtk_switch_get_active(GTK_SWITCH(obj));
+    ctx->state->theme.auto_wallpaper_accent = active;
+    if (active && ctx->current_path && g_file_test(ctx->current_path, G_FILE_TEST_IS_REGULAR)) {
+        char *s_hex = NULL, *m_hex = NULL, *e_hex = NULL;
+        if (oklch_extract_wallpaper_gradient(ctx->current_path, ctx->state->theme.is_light, &s_hex, &m_hex, &e_hex)) {
+            theme_config_set_preset(&ctx->state->theme, "wallpaper-oklch", s_hex, m_hex, e_hex);
+            apply_theme_to_settings_window(ctx->state);
+            if (ctx->state->status_label) {
+                char *msg = g_strdup_printf("Extracted OKLCH wallpaper palette (%s -> %s -> %s)", s_hex, m_hex, e_hex);
+                gtk_label_set_text(GTK_LABEL(ctx->state->status_label), msg);
+                g_free(msg);
+            }
+        }
+        g_free(s_hex);
+        g_free(m_hex);
+        g_free(e_hex);
+    }
+    theme_config_save_and_sync(&ctx->state->theme, NULL);
+}
 
 static void on_wp_mode_changed(GObject *obj, GParamSpec *pspec, gpointer user_data) {
     (void)pspec;
@@ -460,6 +503,28 @@ ctx->mode_dropdown = mode_dd;
 gtk_box_append(GTK_BOX(mode_row), mlb);
 gtk_box_append(GTK_BOX(mode_row), mode_dd);
 gtk_box_append(GTK_BOX(box), mode_row);
+
+/* Dynamic OKLCH Color Extraction Row */
+GtkWidget *oklch_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+gtk_widget_add_css_class(oklch_row, "settings-card");
+GtkWidget *olb = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+gtk_widget_set_hexpand(olb, TRUE);
+GtkWidget *ot = gtk_label_new("Dynamic OKLCH Accent Colors");
+gtk_widget_set_halign(ot, GTK_ALIGN_START);
+gtk_widget_add_css_class(ot, "settings-row-title");
+GtkWidget *os = gtk_label_new("Automatically extract perceptual OKLCH accent gradients from active wallpaper");
+gtk_widget_set_halign(os, GTK_ALIGN_START);
+gtk_widget_add_css_class(os, "settings-row-sub");
+gtk_box_append(GTK_BOX(olb), ot);
+gtk_box_append(GTK_BOX(olb), os);
+GtkWidget *oklch_sw = gtk_switch_new();
+gtk_widget_set_valign(oklch_sw, GTK_ALIGN_CENTER);
+gtk_switch_set_active(GTK_SWITCH(oklch_sw), state ? state->theme.auto_wallpaper_accent : FALSE);
+g_signal_connect(oklch_sw, "notify::active", G_CALLBACK(on_auto_accent_switched), ctx);
+ctx->auto_accent_switch = oklch_sw;
+gtk_box_append(GTK_BOX(oklch_row), olb);
+gtk_box_append(GTK_BOX(oklch_row), oklch_sw);
+gtk_box_append(GTK_BOX(box), oklch_row);
 /* Wallpaper Gallery Grid */
 GtkWidget *flow = gtk_flow_box_new();
 gtk_flow_box_set_homogeneous(GTK_FLOW_BOX(flow), TRUE);

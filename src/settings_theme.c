@@ -12,6 +12,7 @@ void theme_config_init_defaults(BlurredThemeConfig *cfg)
     cfg->glass_opacity = 0.48;
     cfg->shadow_enabled = TRUE;
     cfg->shadow_intensity = 1.0;
+    cfg->auto_wallpaper_accent = FALSE;
     cfg->accent_name = g_strdup("orange");
     cfg->accent_start = g_strdup("#FFB857");
     cfg->accent_mid = g_strdup("#FF6B00");
@@ -80,6 +81,8 @@ void theme_config_load(BlurredThemeConfig *cfg)
             cfg->shadow_enabled = g_key_file_get_boolean(kf, "Appearance", "shadow_enabled", NULL);
         if (g_key_file_has_key(kf, "Appearance", "shadow_intensity", NULL))
             cfg->shadow_intensity = CLAMP(g_key_file_get_double(kf, "Appearance", "shadow_intensity", NULL), 0.0, 2.0);
+        if (g_key_file_has_key(kf, "Appearance", "auto_wallpaper_accent", NULL))
+            cfg->auto_wallpaper_accent = g_key_file_get_boolean(kf, "Appearance", "auto_wallpaper_accent", NULL);
 
         char *name = g_key_file_get_string(kf, "Appearance", "accent", NULL);
         char *s = g_key_file_get_string(kf, "Appearance", "accent_start", NULL);
@@ -373,6 +376,7 @@ gboolean theme_config_save_and_sync(const BlurredThemeConfig *cfg, GError **erro
     g_key_file_set_double(kf, "Appearance", "glass_opacity", cfg->glass_opacity);
     g_key_file_set_boolean(kf, "Appearance", "shadow_enabled", cfg->shadow_enabled);
     g_key_file_set_double(kf, "Appearance", "shadow_intensity", cfg->shadow_intensity);
+    g_key_file_set_boolean(kf, "Appearance", "auto_wallpaper_accent", cfg->auto_wallpaper_accent);
     g_key_file_set_string(kf, "Appearance", "accent", cfg->accent_name ? cfg->accent_name : "orange");
     g_key_file_set_string(kf, "Appearance", "accent_start", cfg->accent_start ? cfg->accent_start : "#FFB857");
     g_key_file_set_string(kf, "Appearance", "accent_mid", cfg->accent_mid ? cfg->accent_mid : "#FF6B00");

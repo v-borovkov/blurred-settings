@@ -62,6 +62,29 @@ static void on_mode_switched(GObject *obj, GParamSpec *pspec, gpointer user_data
     (void)pspec;
     SettingsState *state = (SettingsState *)user_data;
     state->theme.is_light = gtk_switch_get_active(GTK_SWITCH(obj));
+    if (state->theme.auto_wallpaper_accent) {
+        char *wf_path = get_wayfire_ini_path();
+        GKeyFile *kf = g_key_file_new();
+        if (g_key_file_load_from_file(kf, wf_path, G_KEY_FILE_NONE, NULL)) {
+            char *bg_cmd = g_key_file_get_string(kf, "autostart", "background", NULL);
+            int argc = 0; char **argv = NULL;
+            if (bg_cmd && g_shell_parse_argv(bg_cmd, &argc, &argv, NULL)) {
+                for (int i = 0; i < argc; i++) {
+                    if (g_strcmp0(argv[i], "-i") == 0 && i + 1 < argc) {
+                        char *s_hex = NULL, *m_hex = NULL, *e_hex = NULL;
+                        if (oklch_extract_wallpaper_gradient(argv[i + 1], state->theme.is_light, &s_hex, &m_hex, &e_hex))
+                            theme_config_set_preset(&state->theme, "wallpaper-oklch", s_hex, m_hex, e_hex);
+                        g_free(s_hex); g_free(m_hex); g_free(e_hex);
+                        break;
+                    }
+                }
+                g_strfreev(argv);
+            }
+            g_free(bg_cmd);
+        }
+        g_key_file_free(kf);
+        g_free(wf_path);
+    }
     persist_and_refresh(state);
 }
 

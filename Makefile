@@ -22,7 +22,7 @@ LIB_SRCS := src/settings_theme.c \
             src/settings_squircle.c \
             src/settings_ui.c \
             src/settings_display.c \
-            src/settings_wallpaper.c \
+            src/settings_wallpaper.c src/settings_oklch.c \
             src/settings_icons.c src/settings_dock.c src/settings_panel.c src/settings_sound.c src/settings_system.c
 
 APP_SRCS := src/main.c $(LIB_SRCS)
